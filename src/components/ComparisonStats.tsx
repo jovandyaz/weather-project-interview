@@ -25,7 +25,13 @@ export function ComparisonStats({ baselineC, baselineDateISO, comparison, unit }
   }
 
   const dateLabel = baselineDateISO ? formatHuman(baselineDateISO) : 'last year';
-  const isNegativeDelta = comparison.deltaC < 0;
+  const deltaColor = comparison.isAlert
+    ? 'text-destructive'
+    : comparison.direction === null
+      ? 'text-muted-foreground'
+      : comparison.direction === 'colder'
+        ? 'text-sky-600 dark:text-sky-400'
+        : 'text-amber-600 dark:text-amber-400';
 
   return (
     <dl
@@ -57,11 +63,7 @@ export function ComparisonStats({ baselineC, baselineDateISO, comparison, unit }
         <dd
           className={cn(
             'mt-1 text-2xl font-light tabular-nums tracking-tight',
-            comparison.isAlert
-              ? 'text-destructive'
-              : isNegativeDelta
-                ? 'text-sky-600 dark:text-sky-400'
-                : 'text-amber-600 dark:text-amber-400',
+            deltaColor,
           )}
         >
           {formatDelta(comparison.deltaC, unit)}
