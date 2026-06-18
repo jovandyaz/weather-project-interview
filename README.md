@@ -16,8 +16,11 @@ API. UI built with Tailwind CSS v4 + shadcn/ui. Package manager: pnpm.
 
 ## Architecture
 
-- `src/domain/` — pure logic (unit conversion, date math, alert comparison), no I/O
-- `src/api/openMeteo.ts` — Open-Meteo fetch client
-- `src/hooks/useMoscowWeather.ts` — fetch orchestration + state
+- `src/domain/` — pure logic, no I/O: unit conversion (`units`), date math (`dates`), alert comparison (`alert`), WMO weather-code → condition (`weather`)
+- `src/api/openMeteo.ts` — Open-Meteo fetch client (`getCurrentWeather`, `getBaselineMean`)
+- `src/hooks/useMoscowWeather.ts` — fetch orchestration + state (temp, baseline, comparison, condition)
 - `src/components/ui/` — shadcn/ui primitives
-- `src/components/` — feature components (Dashboard, TempCard, AlertBanner, UnitToggle)
+- `src/components/` — feature components: `Dashboard` (composition + states), `WeatherHero`, `ConditionIcon`, `DeltaChip`, `ComparisonStats`, `AlertBanner`, `UnitToggle`
+
+UI is editorial, light-first, and mobile-first (Tailwind v4 + shadcn/ui). Loading shows
+skeletons; errors and a missing baseline are handled with accessible, non-alarming states.
