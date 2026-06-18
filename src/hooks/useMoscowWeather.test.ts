@@ -9,7 +9,7 @@ function stubFetch(current: number | 'fail', baselineMean: number | null) {
       const url = input.toString();
       if (url.includes('/v1/forecast')) {
         if (current === 'fail') return { ok: false, status: 500 } as Response;
-        return { ok: true, json: async () => ({ current: { temperature_2m: current } }) } as Response;
+        return { ok: true, json: async () => ({ current: { temperature_2m: current, weather_code: 0 } }) } as Response;
       }
       return {
         ok: true,
@@ -34,6 +34,7 @@ describe('useMoscowWeather', () => {
     expect(result.current.currentC).toBe(20);
     expect(result.current.baselineC).toBe(14);
     expect(result.current.comparison?.isAlert).toBe(true);
+    expect(result.current.condition).toEqual({ kind: 'clear', label: 'Clear' });
     expect(result.current.lastUpdated).toBeInstanceOf(Date);
   });
 

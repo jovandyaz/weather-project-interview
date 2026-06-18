@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getBaselineMean, getCurrentTemp } from '../api/openMeteo';
+import { getBaselineMean, getCurrentWeather } from '../api/openMeteo';
 import { computeComparison, type Comparison } from '../domain/alert';
 import { moscowTodayISO, oneYearAgoISO } from '../domain/dates';
+import { weatherCodeToCondition, type Condition } from '../domain/weather';
 
 export interface WeatherState {
   status: 'loading' | 'ready' | 'error';
@@ -9,6 +10,7 @@ export interface WeatherState {
   baselineC: number | null;
   baselineDateISO: string | null;
   comparison: Comparison | null;
+  condition: Condition | null;
   lastUpdated: Date | null;
   error: string | null;
   refresh: () => void;
@@ -22,6 +24,7 @@ const INITIAL: Data = {
   baselineC: null,
   baselineDateISO: null,
   comparison: null,
+  condition: null,
   lastUpdated: null,
   error: null,
 };
@@ -39,17 +42,19 @@ export function useMoscowWeather(): WeatherState {
     setData((prev) => ({ ...prev, status: 'loading', error: null }));
     try {
       const baselineDateISO = oneYearAgoISO(moscowTodayISO(new Date()));
-      const [currentC, baselineC] = await Promise.all([
-        getCurrentTemp(signal),
+      const [current, baselineC] = await Promise.all([
+        getCurrentWeather(signal),
         getBaselineMean(baselineDateISO, signal),
       ]);
       if (signal.aborted) return;
+      const currentC = current.tempC;
       setData({
         status: 'ready',
         currentC,
         baselineC,
         baselineDateISO,
         comparison: computeComparison({ currentC, baselineC }),
+        condition: weatherCodeToCondition(current.weatherCode),
         lastUpdated: new Date(),
         error: null,
       });

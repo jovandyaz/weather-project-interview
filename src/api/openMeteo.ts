@@ -15,19 +15,25 @@ function buildUrl(base: string, params: Record<string, string>): string {
   return url.toString();
 }
 
-export async function getCurrentTemp(signal?: AbortSignal): Promise<number> {
+export interface CurrentWeather {
+  tempC: number;
+  weatherCode: number;
+}
+
+export async function getCurrentWeather(signal?: AbortSignal): Promise<CurrentWeather> {
   const url = buildUrl(FORECAST_URL, {
     latitude: String(MOSCOW.latitude),
     longitude: String(MOSCOW.longitude),
-    current: 'temperature_2m',
+    current: 'temperature_2m,weather_code',
     timezone: MOSCOW.timezone,
   });
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Forecast request failed: ${res.status}`);
   const data = await res.json();
-  const temp = data?.current?.temperature_2m;
-  if (typeof temp !== 'number') throw new Error('Current temperature missing in response');
-  return temp;
+  const tempC = data?.current?.temperature_2m;
+  if (typeof tempC !== 'number') throw new Error('Current temperature missing in response');
+  const code = data?.current?.weather_code;
+  return { tempC, weatherCode: typeof code === 'number' ? code : -1 };
 }
 
 export async function getBaselineMean(

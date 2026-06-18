@@ -1,34 +1,30 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { getCurrentTemp, getBaselineMean } from './openMeteo';
+import { getCurrentWeather, getBaselineMean } from './openMeteo';
 
 function stubFetch(handler: (url: string) => { ok: boolean; status?: number; body?: unknown }) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: string | URL) => {
-      const { ok, status = 200, body } = handler(input.toString());
-      return { ok, status, json: async () => body } as Response;
-    }),
-  );
+  vi.stubGlobal('fetch', vi.fn(async (input: string | URL) => {
+    const { ok, status = 200, body } = handler(input.toString());
+    return { ok, status, json: async () => body } as Response;
+  }));
 }
+afterEach(() => vi.unstubAllGlobals());
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-describe('getCurrentTemp', () => {
-  test('returns current.temperature_2m', async () => {
-    stubFetch(() => ({ ok: true, body: { current: { temperature_2m: 21.4 } } }));
-    await expect(getCurrentTemp()).resolves.toBe(21.4);
+describe('getCurrentWeather', () => {
+  test('returns tempC and weatherCode', async () => {
+    stubFetch(() => ({ ok: true, body: { current: { temperature_2m: 21.4, weather_code: 3 } } }));
+    await expect(getCurrentWeather()).resolves.toEqual({ tempC: 21.4, weatherCode: 3 });
   });
-
-  test('throws on a non-ok response', async () => {
+  test('falls back weatherCode to -1 when absent (temp still required)', async () => {
+    stubFetch(() => ({ ok: true, body: { current: { temperature_2m: 10 } } }));
+    await expect(getCurrentWeather()).resolves.toEqual({ tempC: 10, weatherCode: -1 });
+  });
+  test('throws on non-ok', async () => {
     stubFetch(() => ({ ok: false, status: 503, body: {} }));
-    await expect(getCurrentTemp()).rejects.toThrow(/503/);
+    await expect(getCurrentWeather()).rejects.toThrow(/503/);
   });
-
-  test('throws when the temperature is missing', async () => {
-    stubFetch(() => ({ ok: true, body: { current: {} } }));
-    await expect(getCurrentTemp()).rejects.toThrow(/missing/i);
+  test('throws when temperature missing', async () => {
+    stubFetch(() => ({ ok: true, body: { current: { weather_code: 0 } } }));
+    await expect(getCurrentWeather()).rejects.toThrow(/missing/i);
   });
 });
 
