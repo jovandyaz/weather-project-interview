@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
 import { useMoscowWeather } from '@/hooks/useMoscowWeather';
-import { formatDelta, type Unit } from '@/domain/units';
-import { formatHuman } from '@/domain/dates';
-import { TempCard } from './TempCard';
+import { type Unit } from '@/domain/units';
+import { moscowTodayISO, formatHuman } from '@/domain/dates';
+import { WeatherHero } from './WeatherHero';
+import { ComparisonStats } from './ComparisonStats';
 import { AlertBanner } from './AlertBanner';
 import { UnitToggle } from './UnitToggle';
+
+const SHELL = 'mx-auto flex w-full max-w-md flex-col gap-5 p-6 md:max-w-lg';
 
 export function Dashboard() {
   const [unit, setUnit] = useState<Unit>('C');
@@ -13,55 +18,74 @@ export function Dashboard() {
 
   if (weather.status === 'loading') {
     return (
-      <main className="mx-auto w-full max-w-md p-6">
-        <p className="text-muted-foreground">Loading Moscow weather…</p>
+      <main className={SHELL} aria-busy="true" aria-live="polite">
+        <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-7 w-24" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-11 w-24 rounded-xl" />
+        </div>
+        <Skeleton className="h-20 w-48" />
+        <Skeleton className="h-12 w-full rounded-lg" />
       </main>
     );
   }
 
   if (weather.status === 'error') {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-6">
-        <p role="alert" className="text-destructive">
-          Couldn't load weather: {weather.error}
+      <main className={SHELL} aria-live="polite">
+        <p className="text-destructive font-medium">
+          Couldn&apos;t reach the weather service.
         </p>
-        <Button type="button" variant="outline" onClick={weather.refresh} className="self-start">
+        {weather.error && (
+          <p className="text-xs text-muted-foreground">{weather.error}</p>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={weather.refresh}
+          className="self-start"
+        >
           Retry
         </Button>
       </main>
     );
   }
 
-  const { currentC, baselineC, baselineDateISO, comparison, lastUpdated } = weather;
+  const { currentC, baselineC, baselineDateISO, comparison, condition, lastUpdated } = weather;
+  const today = formatHuman(moscowTodayISO(new Date()));
   const baselineLabel = baselineDateISO ? formatHuman(baselineDateISO) : '';
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Moscow</h1>
-        <UnitToggle unit={unit} onChange={setUnit} />
-      </header>
-
-      {comparison && (
+    <main className={SHELL} aria-live="polite">
+      {comparison?.status === 'alert' && (
         <AlertBanner comparison={comparison} unit={unit} baselineDateLabel={baselineLabel} />
       )}
 
-      <section className="flex gap-4">
-        <TempCard label="Current" valueC={currentC} unit={unit} />
-        <TempCard label={baselineLabel ? `Avg on ${baselineLabel}` : 'Avg, last year'} valueC={baselineC} unit={unit} />
-      </section>
+      <header className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Moscow</h1>
+          <p className="text-sm text-muted-foreground">{today}</p>
+        </div>
+        <UnitToggle unit={unit} onChange={setUnit} />
+      </header>
 
-      {comparison?.status === 'baseline-unavailable' ? (
-        <p className="text-sm text-muted-foreground">
-          Baseline unavailable — can't compare to last year.
-        </p>
-      ) : (
-        comparison?.deltaC != null && (
-          <p className="text-sm text-muted-foreground">
-            Difference: {formatDelta(comparison.deltaC, unit)}
-          </p>
-        )
-      )}
+      <WeatherHero
+        currentC={currentC}
+        condition={condition}
+        comparison={comparison}
+        unit={unit}
+      />
+
+      <Separator />
+
+      <ComparisonStats
+        baselineC={baselineC}
+        baselineDateISO={baselineDateISO}
+        comparison={comparison}
+        unit={unit}
+      />
 
       <footer className="flex items-center justify-between text-sm text-muted-foreground">
         {lastUpdated && <span>Updated {lastUpdated.toLocaleTimeString()}</span>}
