@@ -9,7 +9,7 @@ const isLeapYear = (y: number): boolean =>
   (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
 export function moscowTodayISO(now: Date): string {
-  // 'en-CA' formats as YYYY-MM-DD
+  // 'en-CA' + explicit numeric/2-digit options yields a stable YYYY-MM-DD string.
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Moscow',
     year: 'numeric',
