@@ -35,7 +35,7 @@ export function Dashboard() {
   if (weather.status === 'error') {
     return (
       <main className={SHELL} aria-live="polite">
-        <p className="text-destructive font-medium">
+        <p className="text-destructive font-medium" role="alert">
           Couldn&apos;t reach the weather service.
         </p>
         {weather.error && (

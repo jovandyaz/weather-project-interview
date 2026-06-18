@@ -40,6 +40,7 @@ describe('Dashboard', () => {
     stubFetch('fail', 14);
     render(<Dashboard />);
     expect(await screen.findByText(/couldn.t reach the weather service/i)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/couldn.t reach the weather service/i);
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
   test('toggle to °F converts the hero value', async () => {
