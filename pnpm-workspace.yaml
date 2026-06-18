@@ -1,0 +1,5 @@
+# pnpm settings. Build-script approval moved here from package.json's "pnpm"
+# field in recent pnpm versions. esbuild's install script sets up its native
+# binary, which Vite/Vitest require.
+allowBuilds:
+  esbuild: true
