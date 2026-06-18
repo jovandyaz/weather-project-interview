@@ -1,7 +1,5 @@
+import { Dashboard } from '@/components/Dashboard';
+
 export default function App() {
-  return (
-    <main>
-      <h1>Moscow Temperature Alert</h1>
-    </main>
-  );
+  return <Dashboard />;
 }
