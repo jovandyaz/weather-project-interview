@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getBaselineMean, getCurrentTemp } from '../api/openMeteo';
 import { computeComparison, type Comparison } from '../domain/alert';
 import { moscowTodayISO, oneYearAgoISO } from '../domain/dates';
@@ -28,8 +28,14 @@ const INITIAL: Data = {
 
 export function useMoscowWeather(): WeatherState {
   const [data, setData] = useState<Data>(INITIAL);
+  const controllerRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async () => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const { signal } = controller;
+
     setData((prev) => ({ ...prev, status: 'loading', error: null }));
     try {
       const baselineDateISO = oneYearAgoISO(moscowTodayISO(new Date()));
@@ -37,6 +43,7 @@ export function useMoscowWeather(): WeatherState {
         getCurrentTemp(signal),
         getBaselineMean(baselineDateISO, signal),
       ]);
+      if (signal.aborted) return;
       setData({
         status: 'ready',
         currentC,
@@ -47,7 +54,7 @@ export function useMoscowWeather(): WeatherState {
         error: null,
       });
     } catch (err) {
-      if (signal?.aborted) return;
+      if (signal.aborted) return;
       setData((prev) => ({
         ...prev,
         status: 'error',
@@ -57,9 +64,8 @@ export function useMoscowWeather(): WeatherState {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
+    void load();
+    return () => controllerRef.current?.abort();
   }, [load]);
 
   const refresh = useCallback(() => {
