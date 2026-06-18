@@ -48,7 +48,7 @@ export function Dashboard() {
 
       <section className="flex gap-4">
         <TempCard label="Current" valueC={currentC} unit={unit} />
-        <TempCard label={`Avg on ${baselineLabel}`} valueC={baselineC} unit={unit} />
+        <TempCard label={baselineLabel ? `Avg on ${baselineLabel}` : 'Avg, last year'} valueC={baselineC} unit={unit} />
       </section>
 
       {comparison?.status === 'baseline-unavailable' ? (

@@ -44,6 +44,8 @@ describe('Dashboard', () => {
     render(<Dashboard />);
     expect(await screen.findByText(/baseline unavailable/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // Verify the label doesn't just say "Avg on " (the broken fallback)
+    expect(screen.queryByText('Avg on ')).not.toBeInTheDocument();
   });
 
   test('shows an error and a Retry button when a fetch fails', async () => {
