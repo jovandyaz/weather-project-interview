@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { AlertBanner } from '../AlertBanner';
+import { AlertBanner } from './AlertBanner';
 import type { Comparison } from '@/domain/alert';
 
 const alertComparison: Comparison = { deltaC: 6, isAlert: true, direction: 'warmer', status: 'alert' };

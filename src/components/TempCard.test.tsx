@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { TempCard } from '../TempCard';
+import { TempCard } from './TempCard';
 
 describe('TempCard', () => {
   test('shows the formatted value for the active unit', () => {

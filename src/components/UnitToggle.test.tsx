@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { UnitToggle } from '../UnitToggle';
+import { UnitToggle } from './UnitToggle';
 
 describe('UnitToggle', () => {
   // Radix ToggleGroup type="single" renders the root as role="radiogroup" and
