@@ -11,7 +11,8 @@ API. UI built with Tailwind CSS v4 + shadcn/ui. Package manager: pnpm.
 - `pnpm test` — run tests in watch mode
 - `pnpm test:run` — run tests once
 - `pnpm typecheck` — type-check without emitting
-- `pnpm lint` — lint
+- `pnpm lint` — lint (includes React hooks rules)
+- `pnpm format` — format with Prettier
 - `pnpm build` — type-check + production build
 
 ## Architecture
@@ -22,5 +23,11 @@ API. UI built with Tailwind CSS v4 + shadcn/ui. Package manager: pnpm.
 - `src/components/ui/` — shadcn/ui primitives
 - `src/components/` — feature components: `Dashboard` (composition + states), `WeatherHero`, `ConditionIcon`, `DeltaChip`, `ComparisonStats`, `AlertBanner`, `UnitToggle`
 
+The hook exposes `WeatherState` as a discriminated union (`loading | error | ready`).
 UI is editorial, light-first, and mobile-first (Tailwind v4 + shadcn/ui). Loading shows
 skeletons; errors and a missing baseline are handled with accessible, non-alarming states.
+
+## CI
+
+GitHub Actions runs `lint`, `typecheck`, `test:run`, and `build` on every push and pull
+request to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
