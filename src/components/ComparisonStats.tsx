@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   baselineC: number | null;
-  baselineDateISO: string | null;
+  baselineDateISO: string;
   comparison: Comparison | null;
   unit: Unit;
 }
@@ -24,7 +24,7 @@ export function ComparisonStats({ baselineC, baselineDateISO, comparison, unit }
     );
   }
 
-  const dateLabel = baselineDateISO ? formatHuman(baselineDateISO) : 'last year';
+  const dateLabel = formatHuman(baselineDateISO);
   const deltaColor = comparison.isAlert
     ? 'text-destructive'
     : comparison.direction === null

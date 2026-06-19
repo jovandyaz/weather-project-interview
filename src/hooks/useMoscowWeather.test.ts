@@ -31,18 +31,22 @@ describe('useMoscowWeather', () => {
     expect(result.current.status).toBe('loading');
 
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.currentC).toBe(20);
-    expect(result.current.baselineC).toBe(14);
-    expect(result.current.comparison?.isAlert).toBe(true);
-    expect(result.current.condition).toEqual({ kind: 'clear', label: 'Clear' });
-    expect(result.current.lastUpdated).toBeInstanceOf(Date);
+    const s = result.current;
+    if (s.status !== 'ready') throw new Error('expected ready state');
+    expect(s.currentC).toBe(20);
+    expect(s.baselineC).toBe(14);
+    expect(s.comparison.isAlert).toBe(true);
+    expect(s.condition).toEqual({ kind: 'clear', label: 'Clear' });
+    expect(s.lastUpdated).toBeInstanceOf(Date);
   });
 
   test('enters the error state when a fetch fails', async () => {
     stubFetch('fail', 14);
     const { result } = renderHook(() => useMoscowWeather());
     await waitFor(() => expect(result.current.status).toBe('error'));
-    expect(result.current.error).toMatch(/500/);
+    const s = result.current;
+    if (s.status !== 'error') throw new Error('expected error state');
+    expect(s.error).toMatch(/500/);
   });
 
   test('refresh re-fetches', async () => {
@@ -52,7 +56,13 @@ describe('useMoscowWeather', () => {
 
     stubFetch(10, 14);
     act(() => result.current.refresh());
-    await waitFor(() => expect(result.current.currentC).toBe(10));
-    expect(result.current.comparison?.isAlert).toBe(false);
+    await waitFor(() => {
+      const s = result.current;
+      if (s.status !== 'ready') throw new Error('expected ready state');
+      expect(s.currentC).toBe(10);
+    });
+    const s = result.current;
+    if (s.status !== 'ready') throw new Error('expected ready state');
+    expect(s.comparison.isAlert).toBe(false);
   });
 });

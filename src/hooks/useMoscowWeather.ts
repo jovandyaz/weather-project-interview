@@ -4,33 +4,24 @@ import { computeComparison, type Comparison } from '../domain/alert';
 import { moscowTodayISO, oneYearAgoISO } from '../domain/dates';
 import { weatherCodeToCondition, type Condition } from '../domain/weather';
 
-export interface WeatherState {
-  status: 'loading' | 'ready' | 'error';
-  currentC: number | null;
+interface ReadyData {
+  currentC: number;
   baselineC: number | null;
-  baselineDateISO: string | null;
-  comparison: Comparison | null;
-  condition: Condition | null;
-  lastUpdated: Date | null;
-  error: string | null;
-  refresh: () => void;
+  baselineDateISO: string;
+  comparison: Comparison;
+  condition: Condition;
+  lastUpdated: Date;
 }
 
-type Data = Omit<WeatherState, 'refresh'>;
+export type WeatherState =
+  | { status: 'loading' }
+  | { status: 'error'; error: string }
+  | ({ status: 'ready' } & ReadyData);
 
-const INITIAL: Data = {
-  status: 'loading',
-  currentC: null,
-  baselineC: null,
-  baselineDateISO: null,
-  comparison: null,
-  condition: null,
-  lastUpdated: null,
-  error: null,
-};
+export type UseMoscowWeather = WeatherState & { refresh: () => void };
 
-export function useMoscowWeather(): WeatherState {
-  const [data, setData] = useState<Data>(INITIAL);
+export function useMoscowWeather(): UseMoscowWeather {
+  const [data, setData] = useState<WeatherState>({ status: 'loading' });
   const controllerRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -39,7 +30,7 @@ export function useMoscowWeather(): WeatherState {
     controllerRef.current = controller;
     const { signal } = controller;
 
-    setData((prev) => ({ ...prev, status: 'loading', error: null }));
+    setData({ status: 'loading' });
     try {
       const baselineDateISO = oneYearAgoISO(moscowTodayISO(new Date()));
       const [current, baselineC] = await Promise.all([
@@ -56,15 +47,13 @@ export function useMoscowWeather(): WeatherState {
         comparison: computeComparison({ currentC, baselineC }),
         condition: weatherCodeToCondition(current.weatherCode),
         lastUpdated: new Date(),
-        error: null,
       });
     } catch (err) {
       if (signal.aborted) return;
-      setData((prev) => ({
-        ...prev,
+      setData({
         status: 'error',
         error: err instanceof Error ? err.message : 'Unknown error',
-      }));
+      });
     }
   }, []);
 

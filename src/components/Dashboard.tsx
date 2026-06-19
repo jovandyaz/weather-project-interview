@@ -55,11 +55,11 @@ export function Dashboard() {
 
   const { currentC, baselineC, baselineDateISO, comparison, condition, lastUpdated } = weather;
   const today = formatHuman(moscowTodayISO(new Date()));
-  const baselineLabel = baselineDateISO ? formatHuman(baselineDateISO) : '';
+  const baselineLabel = formatHuman(baselineDateISO);
 
   return (
     <main className={SHELL} aria-live="polite">
-      {comparison?.status === 'alert' && (
+      {comparison.status === 'alert' && (
         <AlertBanner comparison={comparison} unit={unit} baselineDateLabel={baselineLabel} />
       )}
 
